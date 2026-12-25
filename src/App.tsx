@@ -103,8 +103,8 @@ function QuickFilterIcon({ filterKey, active }: { filterKey: QuickFilterKey; act
   }
 }
 
-const INITIAL_VISIBLE_COUNT = 6;
-const LOAD_MORE_STEP = 6;
+const INITIAL_VISIBLE_COUNT = 8;
+const LOAD_MORE_STEP = 8;
 
 function getDefaultDates(): { checkIn: string; checkOut: string } {
   const start = new Date();
@@ -348,7 +348,11 @@ export default function App() {
       if (activeFilter !== 'all' && !hotel.categories.includes(activeFilter)) {
         return false;
       }
-      if (districtFilter !== 'all' && hotel.districtKey !== districtFilter) {
+      if (
+        districtFilter !== 'all' &&
+        hotel.districtKey !== districtFilter &&
+        hotel.cityKey !== districtFilter
+      ) {
         return false;
       }
       if (activePriceBucket && activePriceBucket.key !== 'all') {
