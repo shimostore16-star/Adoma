@@ -827,6 +827,15 @@ export default function App() {
               >
                 {t.legalDisclaimer}
               </button>
+              <a
+                href={`mailto:${t.contactEmail}`}
+                className="inline-flex items-center gap-1 text-neutral-600 hover:text-brand transition-colors"
+              >
+                <span>{t.contactEmailLabel}</span>
+                <span dir="ltr" className="font-bold text-brand underline underline-offset-4">
+                  {t.contactEmail}
+                </span>
+              </a>
             </div>
             <p className="tabular-nums shrink-0 font-semibold text-neutral-600">
               <span className="text-brand font-bold">{currency}</span> ·{' '}

@@ -200,6 +200,17 @@ export function LegalModal({
               </p>
             </div>
           ))}
+
+          <div className="pt-3 border-t border-neutral-100 text-xs sm:text-[13px] font-medium text-neutral-600 flex flex-wrap items-center gap-1.5">
+            <span>{lang === 'ar' ? 'للتواصل:' : 'Contact:'}</span>
+            <a
+              href="mailto:support@adoma.app"
+              dir="ltr"
+              className="font-bold text-brand hover:text-brand-hover underline underline-offset-4 transition-colors"
+            >
+              support@adoma.app
+            </a>
+          </div>
         </div>
 
         {/* Footer */}
