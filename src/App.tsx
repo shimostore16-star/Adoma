@@ -9,7 +9,6 @@ import {
   Palmtree,
   RotateCcw,
   ShieldCheck,
-  SlidersHorizontal,
   Tag,
   TrainFront,
   Users,
@@ -48,10 +47,8 @@ import type {
   Hotel,
   Language,
   NavTab,
-  PriceRangeKey,
   QuickFilterKey,
   SearchParams,
-  SortOption,
 } from './types';
 
 const STORAGE_KEYS = {
@@ -71,14 +68,6 @@ const QUICK_FILTERS: QuickFilterKey[] = [
   'deals',
   'family',
   'budget',
-];
-
-const PRICE_RANGES: { key: PriceRangeKey; minQar?: number; maxQar?: number }[] = [
-  { key: 'all' },
-  { key: 'under_500', maxQar: 500 },
-  { key: '500_1000', minQar: 500, maxQar: 1000 },
-  { key: '1000_1500', minQar: 1000, maxQar: 1500 },
-  { key: 'over_1500', minQar: 1500 },
 ];
 
 function QuickFilterIcon({ filterKey, active }: { filterKey: QuickFilterKey; active: boolean }) {
@@ -144,9 +133,7 @@ export default function App() {
   );
   const [activeTab, setActiveTab] = useState<NavTab>('explore');
   const [activeFilter, setActiveFilter] = useState<QuickFilterKey>('all');
-  const [priceRange, setPriceRange] = useState<PriceRangeKey>('all');
   const [districtFilter, setDistrictFilter] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('recommended');
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_COUNT);
   const [favorites, setFavorites] = useState<string[]>(() =>
     readStored<string[]>(STORAGE_KEYS.favorites, [])
@@ -261,11 +248,6 @@ export default function App() {
     });
   };
 
-  const nights = useMemo(
-    () => calcNights(search.checkIn, search.checkOut),
-    [search.checkIn, search.checkOut]
-  );
-
   const handleOpenBookingModal = (
     hotel: Hotel,
     partnerId: AffiliatePartnerId,
@@ -331,22 +313,10 @@ export default function App() {
     showToast(`${t.openingPartner} ${partnerName}`);
   };
 
-  // Compute lowest active price for accurate sorting
-  const getEffectivePrice = useCallback(
-    (hotel: Hotel) => {
-      const activeRates = hotel.offers
-        .filter((o) => affiliateConfig.partners[o.partnerId]?.enabled)
-        .map((o) => o.nightlyRateQar);
-      return activeRates.length > 0 ? Math.min(...activeRates) : hotel.basePriceQar;
-    },
-    [affiliateConfig.partners]
-  );
-
   const filteredHotels = useMemo(() => {
     const destQ = search.destination.trim().toLowerCase();
-    const activePriceBucket = PRICE_RANGES.find((p) => p.key === priceRange);
 
-    let list = HOTELS_WITH_GALLERY.filter((hotel) => {
+    return HOTELS_WITH_GALLERY.filter((hotel) => {
       if (activeFilter !== 'all' && !hotel.categories.includes(activeFilter)) {
         return false;
       }
@@ -356,15 +326,6 @@ export default function App() {
         hotel.cityKey !== districtFilter
       ) {
         return false;
-      }
-      if (activePriceBucket && activePriceBucket.key !== 'all') {
-        const effPrice = getEffectivePrice(hotel);
-        if (activePriceBucket.minQar !== undefined && effPrice < activePriceBucket.minQar) {
-          return false;
-        }
-        if (activePriceBucket.maxQar !== undefined && effPrice >= activePriceBucket.maxQar) {
-          return false;
-        }
       }
       if (destQ) {
         const matchesDest =
@@ -378,17 +339,7 @@ export default function App() {
       }
       return true;
     });
-
-    if (sortBy === 'price_asc') {
-      list = [...list].sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
-    } else if (sortBy === 'price_desc') {
-      list = [...list].sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
-    } else if (sortBy === 'rating_desc') {
-      list = [...list].sort((a, b) => b.rating - a.rating);
-    }
-
-    return list;
-  }, [activeFilter, districtFilter, priceRange, search.destination, sortBy, getEffectivePrice]);
+  }, [activeFilter, districtFilter, search.destination]);
 
   const visibleHotels = useMemo(
     () => filteredHotels.slice(0, visibleCount),
@@ -400,30 +351,9 @@ export default function App() {
     [favorites]
   );
 
-  const getPriceRangeLabel = (bucket: (typeof PRICE_RANGES)[number]): string => {
-    if (bucket.key === 'all') return t.allPrices;
-    if (bucket.key === 'under_500' && bucket.maxQar !== undefined) {
-      return `${t.underLabel} ${formatMoney(bucket.maxQar, currency, rateState.rates, lang)}`;
-    }
-    if (bucket.key === 'over_1500' && bucket.minQar !== undefined) {
-      return `+${formatMoney(bucket.minQar, currency, rateState.rates, lang)}`;
-    }
-    if (bucket.minQar !== undefined && bucket.maxQar !== undefined) {
-      return `${formatMoney(bucket.minQar, currency, rateState.rates, lang)} – ${formatMoney(
-        bucket.maxQar,
-        currency,
-        rateState.rates,
-        lang
-      )}`;
-    }
-    return t.allPrices;
-  };
-
   const handleResetFilters = () => {
     setActiveFilter('all');
-    setPriceRange('all');
     setDistrictFilter('all');
-    setSortBy('recommended');
     setSearch((prev) => ({
       ...prev,
       destination: '',
@@ -532,34 +462,6 @@ export default function App() {
                   );
                 })}
               </div>
-
-              {/* Price-Range Quick Bar (dynamically formatted in active currency) */}
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-neutral-600 whitespace-nowrap shrink-0 pe-1">
-                  <Wallet className="w-3.5 h-3.5 text-brand shrink-0" />
-                  <span>{t.priceRangeLabel}:</span>
-                </span>
-                {PRICE_RANGES.map((bucket) => {
-                  const active = priceRange === bucket.key;
-                  return (
-                    <button
-                      key={bucket.key}
-                      type="button"
-                      onClick={() => {
-                        setPriceRange(bucket.key);
-                        setVisibleCount(INITIAL_VISIBLE_COUNT);
-                      }}
-                      className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
-                        active
-                          ? 'bg-brand text-white shadow-sm'
-                          : 'bg-brand-soft/65 border border-brand-border/80 text-brand hover:bg-brand-soft hover:border-brand/50'
-                      }`}
-                    >
-                      {getPriceRangeLabel(bucket)}
-                    </button>
-                  );
-                })}
-              </div>
             </section>
 
             {/* Main Results Area */}
@@ -574,23 +476,8 @@ export default function App() {
                     <strong className="font-extrabold text-neutral-900">
                       {filteredHotels.length}
                     </strong>{' '}
-                    {t.hotelsUnit} · {t.pricesShownIn}{' '}
-                    <strong className="font-bold text-brand">{currency}</strong>
+                    {t.hotelsUnit}
                     {search.destination.trim() ? ` · ${search.destination.trim()}` : ''}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                      rateState.source === 'fallback'
-                        ? 'bg-brand-soft text-brand border border-brand-border'
-                        : 'bg-wa-soft text-[#0E6E33] border border-wa/55'
-                    }`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        rateState.source === 'fallback' ? 'bg-brand' : 'bg-wa'
-                      }`}
-                    />
-                    {rateState.source === 'fallback' ? t.approxRates : t.ratesSourceLive}
                   </span>
                 </div>
 
@@ -624,32 +511,6 @@ export default function App() {
                       }`}
                     />
                   </div>
-
-                  <div className="relative">
-                    <SlidersHorizontal
-                      className={`w-4 h-4 text-brand absolute top-1/2 -translate-y-1/2 pointer-events-none ${
-                        lang === 'ar' ? 'right-3.5' : 'left-3.5'
-                      }`}
-                    />
-                    <select
-                      aria-label={t.sortBy}
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as SortOption)}
-                      className={`h-10 appearance-none rounded-full border border-line bg-white text-xs sm:text-sm font-bold text-neutral-800 cursor-pointer focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 ${
-                        lang === 'ar' ? 'pr-9 pl-9' : 'pl-9 pr-9'
-                      }`}
-                    >
-                      <option value="recommended">{t.sortRecommended}</option>
-                      <option value="price_asc">{t.sortPriceAsc}</option>
-                      <option value="price_desc">{t.sortPriceDesc}</option>
-                      <option value="rating_desc">{t.sortRatingDesc}</option>
-                    </select>
-                    <ChevronDown
-                      className={`w-4 h-4 text-neutral-500 absolute top-1/2 -translate-y-1/2 pointer-events-none ${
-                        lang === 'ar' ? 'left-3' : 'right-3'
-                      }`}
-                    />
-                  </div>
                 </div>
               </div>
 
@@ -672,18 +533,13 @@ export default function App() {
               ) : (
                 <>
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
-                    {visibleHotels.map((hotel, idx) => (
+                    {visibleHotels.map((hotel) => (
                       <HotelCard
                         key={hotel.id}
                         hotel={hotel}
                         lang={lang}
-                        currency={currency}
-                        rateState={rateState}
-                        nights={nights}
-                        search={search}
                         affiliateConfig={affiliateConfig}
                         isFavorite={favorites.includes(hotel.id)}
-                        defaultExpanded={idx === 0}
                         onToggleFavorite={handleToggleFavorite}
                         onBookPartner={handleOpenBookingModal}
                       />
@@ -763,10 +619,6 @@ export default function App() {
                     key={hotel.id}
                     hotel={hotel}
                     lang={lang}
-                    currency={currency}
-                    rateState={rateState}
-                    nights={nights}
-                    search={search}
                     affiliateConfig={affiliateConfig}
                     isFavorite={true}
                     onToggleFavorite={handleToggleFavorite}

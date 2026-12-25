@@ -7,12 +7,10 @@ import {
   Minus,
   Plus,
   ShieldCheck,
-  Star,
   Users,
   X,
 } from 'lucide-react';
 import { buildAffiliateUrl } from '../config/affiliate';
-import { formatMoney } from '../data/currencies';
 import { UI_TEXT } from '../i18n/translations';
 import type {
   AffiliateConfigState,
@@ -98,7 +96,6 @@ export function BookingConfirmModal({
   selection,
   lang,
   currency,
-  rateState,
   search,
   affiliateConfig,
   onClose,
@@ -151,7 +148,7 @@ export function BookingConfirmModal({
 
   if (!selection) return null;
 
-  const { hotel, partnerId, nightlyPriceQar, isBestOffer } = selection;
+  const { hotel, partnerId, nightlyPriceQar } = selection;
   const partner = affiliateConfig.partners[partnerId];
   const affiliateUrl = buildAffiliateUrl(
     partnerId,
@@ -161,27 +158,6 @@ export function BookingConfirmModal({
     currency,
     lang
   );
-
-  const nightlyDisplay = formatMoney(nightlyPriceQar, currency, rateState.rates, lang);
-  const totalDisplay = formatMoney(
-    nightlyPriceQar * nights,
-    currency,
-    rateState.rates,
-    lang
-  );
-
-  const hasDiscount =
-    Boolean(hotel.originalPriceQar) && (hotel.originalPriceQar ?? 0) > nightlyPriceQar;
-  const discountPct = hasDiscount
-    ? Math.round(
-        (((hotel.originalPriceQar as number) - nightlyPriceQar) /
-          (hotel.originalPriceQar as number)) *
-          100
-      )
-    : null;
-  const originalTotalDisplay = hasDiscount
-    ? formatMoney((hotel.originalPriceQar as number) * nights, currency, rateState.rates, lang)
-    : null;
 
   const handleCheckInChange = (value: string) => {
     if (!value) return;
@@ -268,16 +244,8 @@ export function BookingConfirmModal({
                 <h3 className="text-sm sm:text-[15px] font-bold text-neutral-900 leading-snug line-clamp-2">
                   {hotel.name[lang]}
                 </h3>
-                <span className="shrink-0 px-2 py-0.5 rounded-md bg-sky-brand text-white text-xs font-bold tabular-nums">
-                  {hotel.rating.toFixed(1)}
-                </span>
               </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-600">
-                <span className="inline-flex items-center gap-0.5">
-                  {Array.from({ length: hotel.stars }).map((_, idx) => (
-                    <Star key={idx} className="w-3 h-3 fill-brand text-brand" />
-                  ))}
-                </span>
                 <span className="inline-flex items-center gap-1 font-semibold text-neutral-700">
                   <MapPin className="w-3 h-3 text-brand shrink-0" />
                   <span>{hotel.district[lang]}</span>
@@ -397,53 +365,6 @@ export function BookingConfirmModal({
             </div>
           </div>
 
-          {/* Price Summary Card */}
-          <div
-            className={`rounded-2xl p-4 border ${
-              isBestOffer
-                ? 'bg-bordeaux-soft border-bordeaux'
-                : 'bg-brand-soft border-brand-border'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-sm font-bold text-neutral-900">
-                {partner.name}
-              </span>
-              {discountPct && discountPct >= 5 && (
-                <span
-                  dir="ltr"
-                  className="px-2 py-0.5 rounded bg-brand text-white text-[10.5px] font-extrabold tabular-nums"
-                >
-                  {discountPct}% OFF
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2 text-xs font-medium text-neutral-600 tabular-nums">
-              <span>
-                {nightlyDisplay} × {nights} {nights === 1 ? t.nightLabel : t.nightsLabel}
-              </span>
-              {originalTotalDisplay && (
-                <span className="line-through text-neutral-400">
-                  {originalTotalDisplay}
-                </span>
-              )}
-            </div>
-
-            <div className="mt-2 pt-2 border-t border-black/10 flex items-baseline justify-between gap-2">
-              <span className="text-xs font-bold text-neutral-800">
-                {lang === 'ar' ? 'الإجمالي التقريبي' : 'Estimated total'} ({currency})
-              </span>
-              <span
-                className={`text-xl font-extrabold tabular-nums ${
-                  isBestOffer ? 'text-bordeaux' : 'text-brand'
-                }`}
-              >
-                {totalDisplay}
-              </span>
-            </div>
-          </div>
-
           {/* Affiliate Disclosure */}
           <div className="flex items-start gap-2 text-[11px] text-neutral-500 leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
@@ -470,8 +391,8 @@ export function BookingConfirmModal({
             >
               <span>
                 {lang === 'ar'
-                  ? `انتقل إلى ${partner.name} لإتمام الحجز`
-                  : `Go to ${partner.name} to complete`}
+                  ? `تحقق من السعر على ${partner.name}`
+                  : `Check price on ${partner.name}`}
               </span>
               <ExternalLink className="w-4 h-4 shrink-0" />
             </a>

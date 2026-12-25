@@ -5,31 +5,22 @@ import {
   ExternalLink,
   Heart,
   MapPin,
-  Star,
   TrainFront,
 } from 'lucide-react';
 import { PARTNER_ORDER } from '../config/affiliate';
-import { formatMoney } from '../data/currencies';
-import { getRatingWord, UI_TEXT } from '../i18n/translations';
+import { UI_TEXT } from '../i18n/translations';
 import type {
   AffiliateConfigState,
   AffiliatePartnerId,
-  ExchangeRateState,
   Hotel,
   Language,
-  SearchParams,
 } from '../types';
 
 interface HotelCardProps {
   hotel: Hotel;
   lang: Language;
-  currency: string;
-  rateState: ExchangeRateState;
-  nights: number;
-  search: SearchParams;
   affiliateConfig: AffiliateConfigState;
   isFavorite: boolean;
-  defaultExpanded?: boolean;
   onToggleFavorite: (hotelId: string) => void;
   onBookPartner: (
     hotel: Hotel,
@@ -42,16 +33,11 @@ interface HotelCardProps {
 export function HotelCard({
   hotel,
   lang,
-  currency,
-  rateState,
-  nights,
-  search,
   affiliateConfig,
   isFavorite,
   onToggleFavorite,
   onBookPartner,
 }: HotelCardProps) {
-  void search;
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const t = UI_TEXT[lang];
@@ -68,41 +54,14 @@ export function HotelCard({
     [activePhotoIdx]
   );
 
-  // Show only real consumer-facing booking sites (hide Travelpayouts network from cards)
-  const sortedOffers = useMemo(() => {
+  // Show only consumer-facing booking providers (hide Travelpayouts network from cards)
+  const providerOffers = useMemo(() => {
     return PARTNER_ORDER.filter(
       (id) => id !== 'travelpayouts' && affiliateConfig.partners[id]?.enabled
     )
       .map((id) => hotel.offers.find((o) => o.partnerId === id))
-      .filter((offer): offer is NonNullable<typeof offer> => Boolean(offer))
-      .sort((a, b) => a.nightlyRateQar - b.nightlyRateQar);
+      .filter((offer): offer is NonNullable<typeof offer> => Boolean(offer));
   }, [affiliateConfig.partners, hotel.offers]);
-
-  const primaryOffer = sortedOffers[0] ?? null;
-  const secondaryOffers = sortedOffers.slice(1);
-  const lowestRateQar = primaryOffer ? primaryOffer.nightlyRateQar : hotel.basePriceQar;
-
-  const hasDiscount =
-    Boolean(hotel.originalPriceQar) && (hotel.originalPriceQar ?? 0) > lowestRateQar;
-
-  const discountPct = hasDiscount
-    ? Math.round(
-        (((hotel.originalPriceQar as number) - lowestRateQar) /
-          (hotel.originalPriceQar as number)) *
-          100
-      )
-    : null;
-
-  const originalNightlyDisplay = hasDiscount
-    ? formatMoney(hotel.originalPriceQar as number, currency, rateState.rates, lang)
-    : null;
-
-  const lowestTotalDisplay = formatMoney(
-    lowestRateQar * nights,
-    currency,
-    rateState.rates,
-    lang
-  );
 
   // Concise availability / perk label
   const shortHighlight = hotel.highlight[lang].split('·')[0].trim();
@@ -192,41 +151,12 @@ export function HotelCard({
       </div>
 
       {/* Compact Info Column */}
-      <div className="flex-1 min-w-0 flex flex-col justify-between p-2.5 sm:p-3.5 gap-2">
-        {/* Top Metadata */}
-        <div className="min-w-0 space-y-1">
+      <div className="flex-1 min-w-0 flex flex-col justify-between p-2.5 sm:p-3.5 gap-2.5">
+        {/* Top Metadata (No prices, no discounts, no ratings) */}
+        <div className="min-w-0 space-y-1.5">
           <h3 className="text-[14px] sm:text-[16px] font-bold text-neutral-900 leading-snug line-clamp-2">
             {hotel.name[lang]}
           </h3>
-
-          {/* Stars + Rating (#0EA5E9) + Review Count */}
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px]">
-            <span
-              className="inline-flex items-center gap-0.5 shrink-0"
-              aria-label={`${hotel.stars} ${t.stars}`}
-            >
-              {Array.from({ length: hotel.stars }).map((_, idx) => (
-                <Star key={idx} className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-brand text-brand" />
-              ))}
-            </span>
-
-            <span className="inline-flex items-center gap-1 font-semibold text-sky-dark tabular-nums">
-              <span className="px-1.5 py-[1px] rounded-md bg-sky-brand text-white text-[10.5px] sm:text-[11px] font-bold leading-tight">
-                {hotel.rating.toFixed(1)}
-              </span>
-              <span className="text-[11px] font-semibold">
-                {getRatingWord(hotel.rating, lang)}
-              </span>
-            </span>
-
-            <span className="text-[10.5px] sm:text-[11px] font-medium text-neutral-600 tabular-nums">
-              (
-              {hotel.reviewCount.toLocaleString(
-                lang === 'ar' ? 'ar-u-nu-latn' : 'en-US'
-              )}
-              )
-            </span>
-          </div>
 
           {/* Location & Metro */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-[11.5px] text-neutral-700">
@@ -242,7 +172,7 @@ export function HotelCard({
             )}
           </div>
 
-          {/* Subtle Availability / Perk Badge (WhatsApp Green #25D366) */}
+          {/* Availability / Perk Badge (WhatsApp Green #25D366) */}
           <div>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-wa-soft border border-wa/55 text-[#0E6E33] text-[10px] sm:text-[10.5px] font-bold max-w-full">
               <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-wa shrink-0 stroke-[3]" />
@@ -251,114 +181,49 @@ export function HotelCard({
           </div>
         </div>
 
-        {/* Inline Direct-Click Partner Price Strip (No Expansion) */}
-        <div className="pt-1.5 border-t border-neutral-100 space-y-1.5">
-          {sortedOffers.length === 0 ? (
+        {/* Provider "Check price" Buttons */}
+        <div className="pt-2 border-t border-neutral-100 space-y-1.5">
+          {providerOffers.length === 0 ? (
             <p className="text-[10.5px] text-neutral-500 font-medium">
               {t.allPartnersDisabled}
             </p>
           ) : (
-            <>
-              {/* Discount Chip + Prominent First Partner Offer (Bordeaux #800020) */}
-              {primaryOffer && (() => {
-                const partner = affiliateConfig.partners[primaryOffer.partnerId];
-                const priceText = formatMoney(
-                  primaryOffer.nightlyRateQar,
-                  currency,
-                  rateState.rates,
-                  lang
-                );
+            providerOffers.map((offer, idx) => {
+              const partner = affiliateConfig.partners[offer.partnerId];
+              const isPrimary = idx === 0;
 
-                return (
-                  <div className="flex flex-col items-end gap-0.5">
-                    {discountPct && discountPct >= 5 && (
-                      <span
-                        dir="ltr"
-                        className="inline-flex items-center px-1.5 py-[2px] rounded bg-brand text-white text-[9.5px] sm:text-[10px] font-extrabold tabular-nums tracking-tight"
-                      >
-                        {discountPct}% OFF
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onBookPartner(
-                          hotel,
-                          primaryOffer.partnerId,
-                          primaryOffer.nightlyRateQar,
-                          true
-                        )
-                      }
-                      className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-bordeaux-soft border border-bordeaux hover:bg-bordeaux-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux/40"
-                    >
-                      <span className="inline-flex items-center gap-1 min-w-0 text-[10.5px] sm:text-[11.5px] font-bold text-neutral-900 whitespace-nowrap">
-                        <span>{t.compareOnPartner} {partner.name}</span>
-                        <ExternalLink className="w-3 h-3 text-bordeaux shrink-0" />
-                      </span>
-                      <span className="text-[16px] sm:text-[18.5px] font-extrabold text-bordeaux tabular-nums leading-none whitespace-nowrap shrink-0">
-                        {priceText}
-                      </span>
-                    </button>
-
-                    {/* Strikethrough price & total stay line stacked cleanly for mobile */}
-                    <div className="flex flex-col items-end gap-0.5 text-[10.5px] sm:text-[11px] font-medium text-neutral-600 tabular-nums">
-                      {originalNightlyDisplay && (
-                        <span className="line-through font-medium text-neutral-400">
-                          {originalNightlyDisplay}
-                        </span>
-                      )}
-                      <span>
-                        {lang === 'ar' ? 'الإجمالي' : 'Total'} {nights}{' '}
-                        {nights === 1 ? t.nightLabel : t.nightsLabel}:{' '}
-                        <strong className="font-bold text-bordeaux">
-                          {lowestTotalDisplay}
-                        </strong>
-                      </span>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Remaining Providers Full-Width Stacked Buttons (zero truncation) */}
-              {secondaryOffers.length > 0 && (
-                <div className="flex flex-col gap-1 w-full">
-                  {secondaryOffers.map((offer) => {
-                    const partner = affiliateConfig.partners[offer.partnerId];
-                    const priceText = formatMoney(
+              return (
+                <button
+                  key={offer.partnerId}
+                  type="button"
+                  onClick={() =>
+                    onBookPartner(
+                      hotel,
+                      offer.partnerId,
                       offer.nightlyRateQar,
-                      currency,
-                      rateState.rates,
-                      lang
-                    );
-
-                    return (
-                      <button
-                        key={offer.partnerId}
-                        type="button"
-                        onClick={() =>
-                          onBookPartner(
-                            hotel,
-                            offer.partnerId,
-                            offer.nightlyRateQar,
-                            false
-                          )
-                        }
-                        className="w-full inline-flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg border border-line bg-neutral-50 hover:border-brand/60 hover:bg-brand-soft/50 text-[11px] sm:text-[11.5px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                      >
-                        <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-neutral-800 whitespace-nowrap">
-                          <span>{t.goToPartner} {partner.name}</span>
-                          <ExternalLink className="w-2.5 h-2.5 text-neutral-400 shrink-0" />
-                        </span>
-                        <span className="font-extrabold text-brand tabular-nums whitespace-nowrap shrink-0">
-                          {priceText}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </>
+                      isPrimary
+                    )
+                  }
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                    isPrimary
+                      ? 'bg-bordeaux-soft border border-bordeaux hover:bg-bordeaux-hover focus-visible:ring-bordeaux/40'
+                      : 'bg-neutral-50 border border-line hover:border-brand/60 hover:bg-brand-soft/50 focus-visible:ring-brand/40'
+                  }`}
+                >
+                  <span className="text-[11px] sm:text-[12px] font-bold text-neutral-900 whitespace-nowrap truncate">
+                    {partner.name}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-extrabold whitespace-nowrap shrink-0 ${
+                      isPrimary ? 'text-bordeaux' : 'text-brand'
+                    }`}
+                  >
+                    <span>{t.checkPrice}</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </span>
+                </button>
+              );
+            })
           )}
         </div>
       </div>

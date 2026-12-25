@@ -82,12 +82,8 @@ export function BookingsView({
                   {rec.hotelName[lang]}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 tabular-nums">
-                  {rec.guestsLabel} · {rec.nightlyPriceDisplay} {t.perNight} ·{' '}
-                  <span className="font-semibold text-slate-800">
-                    {t.totalFor} {rec.nights}{' '}
-                    {rec.nights === 1 ? t.nightLabel : t.nightsLabel}:{' '}
-                    {rec.totalPriceDisplay}
-                  </span>
+                  {rec.guestsLabel} · {rec.nights}{' '}
+                  {rec.nights === 1 ? t.nightLabel : t.nightsLabel}
                 </p>
               </div>
               <a
