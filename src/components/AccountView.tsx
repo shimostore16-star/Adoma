@@ -9,6 +9,8 @@ import type {
 } from '../types';
 import { CurrencySwitcher } from './CurrencySwitcher';
 
+import type { LegalDocKey } from './LegalModal';
+
 interface AccountViewProps {
   lang: Language;
   onToggleLang: () => void;
@@ -19,6 +21,7 @@ interface AccountViewProps {
   affiliateConfig: AffiliateConfigState;
   onUpdateAffiliateConfig: (next: AffiliateConfigState) => void;
   onResetAffiliateConfig: () => void;
+  onOpenLegalDoc: (doc: LegalDocKey) => void;
 }
 
 export function AccountView({
@@ -31,6 +34,7 @@ export function AccountView({
   affiliateConfig,
   onUpdateAffiliateConfig,
   onResetAffiliateConfig,
+  onOpenLegalDoc,
 }: AccountViewProps) {
   const t = UI_TEXT[lang];
 
@@ -260,15 +264,40 @@ export function AccountView({
         </div>
       </div>
 
-      {/* Partner Disclosure */}
-      <div className="rounded-2xl bg-brand-soft border border-brand-border px-4 py-3.5 flex items-start gap-2.5 text-xs text-neutral-700 leading-relaxed">
-        <ShieldCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-        <p>
-          <strong className="font-bold text-neutral-900">
-            {t.partnerNoticeTitle}
-          </strong>{' '}
-          {t.partnerNoticeBody}
-        </p>
+      {/* Partner Disclosure & Legal Links */}
+      <div className="rounded-2xl bg-brand-soft border border-brand-border px-4 py-3.5 space-y-3">
+        <div className="flex items-start gap-2.5 text-xs text-neutral-700 leading-relaxed">
+          <ShieldCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+          <p>
+            <strong className="font-bold text-neutral-900">
+              {t.partnerNoticeTitle}
+            </strong>{' '}
+            {t.partnerNoticeBody}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-brand-border/60 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => onOpenLegalDoc('privacy')}
+            className="text-neutral-700 hover:text-brand underline underline-offset-4 cursor-pointer transition-colors"
+          >
+            {t.legalPrivacy}
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenLegalDoc('terms')}
+            className="text-neutral-700 hover:text-brand underline underline-offset-4 cursor-pointer transition-colors"
+          >
+            {t.legalTerms}
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenLegalDoc('disclaimer')}
+            className="text-neutral-700 hover:text-brand underline underline-offset-4 cursor-pointer transition-colors"
+          >
+            {t.legalDisclaimer}
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -25,6 +25,7 @@ import { BookingsView } from './components/BookingsView';
 import { BottomNav } from './components/BottomNav';
 import { Header } from './components/Header';
 import { HotelCard } from './components/HotelCard';
+import { LegalModal, type LegalDocKey } from './components/LegalModal';
 import { SearchBar } from './components/SearchBar';
 import { WidgetSlot } from './components/WidgetSlot';
 import { DEFAULT_AFFILIATE_CONFIG } from './config/affiliate';
@@ -159,6 +160,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [pendingBooking, setPendingBooking] =
     useState<PendingBookingSelection | null>(null);
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocKey | null>(null);
 
   const defaultDates = useMemo(() => getDefaultDates(), []);
   const activeHeroImage = useMemo(() => getRotatingHeroImage(), []);
@@ -789,6 +791,7 @@ export default function App() {
             onResetAffiliateConfig={() =>
               setAffiliateConfig(DEFAULT_AFFILIATE_CONFIG)
             }
+            onOpenLegalDoc={setActiveLegalDoc}
           />
         )}
       </main>
@@ -802,6 +805,29 @@ export default function App() {
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500 text-center sm:text-start">
             <p>{t.footerNote}</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveLegalDoc('privacy')}
+                className="text-neutral-600 hover:text-brand underline underline-offset-4 cursor-pointer transition-colors"
+              >
+                {t.legalPrivacy}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveLegalDoc('terms')}
+                className="text-neutral-600 hover:text-brand underline underline-offset-4 cursor-pointer transition-colors"
+              >
+                {t.legalTerms}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveLegalDoc('disclaimer')}
+                className="text-neutral-600 hover:text-brand underline underline-offset-4 cursor-pointer transition-colors"
+              >
+                {t.legalDisclaimer}
+              </button>
+            </div>
             <p className="tabular-nums shrink-0 font-semibold text-neutral-600">
               <span className="text-brand font-bold">{currency}</span> ·{' '}
               {rateState.source === 'fallback'
@@ -831,6 +857,14 @@ export default function App() {
         affiliateConfig={affiliateConfig}
         onClose={() => setPendingBooking(null)}
         onConfirmRedirect={handleConfirmBookingRedirect}
+      />
+
+      {/* Legal Policies & Disclaimer Modal */}
+      <LegalModal
+        activeDoc={activeLegalDoc}
+        lang={lang}
+        onSelectDoc={setActiveLegalDoc}
+        onClose={() => setActiveLegalDoc(null)}
       />
 
       {/* Lightweight Toast */}

@@ -292,8 +292,8 @@ export function HotelCard({
                       }
                       className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-bordeaux-soft border border-bordeaux hover:bg-bordeaux-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux/40"
                     >
-                      <span className="inline-flex items-center gap-1.5 min-w-0 text-[11px] sm:text-[12px] font-bold text-neutral-900 whitespace-nowrap">
-                        <span>{partner.name}</span>
+                      <span className="inline-flex items-center gap-1 min-w-0 text-[10.5px] sm:text-[11.5px] font-bold text-neutral-900 whitespace-nowrap">
+                        <span>{t.compareOnPartner} {partner.name}</span>
                         <ExternalLink className="w-3 h-3 text-bordeaux shrink-0" />
                       </span>
                       <span className="text-[16px] sm:text-[18.5px] font-extrabold text-bordeaux tabular-nums leading-none whitespace-nowrap shrink-0">
@@ -346,8 +346,8 @@ export function HotelCard({
                         }
                         className="w-full inline-flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg border border-line bg-neutral-50 hover:border-brand/60 hover:bg-brand-soft/50 text-[11px] sm:text-[11.5px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                       >
-                        <span className="inline-flex items-center gap-1 font-semibold text-neutral-800 whitespace-nowrap">
-                          <span>{partner.name}</span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-neutral-800 whitespace-nowrap">
+                          <span>{t.goToPartner} {partner.name}</span>
                           <ExternalLink className="w-2.5 h-2.5 text-neutral-400 shrink-0" />
                         </span>
                         <span className="font-extrabold text-brand tabular-nums whitespace-nowrap shrink-0">

@@ -235,12 +235,12 @@ export function BookingConfirmModal({
               id="booking-confirm-title"
               className="text-base sm:text-lg font-extrabold text-neutral-900"
             >
-              {lang === 'ar' ? 'تأكيد تواريخ الحجز' : 'Confirm Booking Dates'}
+              {lang === 'ar' ? 'مراجعة التواريخ قبل الانتقال' : 'Review Dates Before Redirect'}
             </h2>
             <p className="text-xs font-medium text-neutral-500 mt-0.5">
               {lang === 'ar'
-                ? `اختر تواريخ الإقامة قبل المتابعة إلى ${partner.name}`
-                : `Choose your stay dates before continuing to ${partner.name}`}
+                ? `ستنتقل إلى الموقع الخارجي لـ ${partner.name} لإتمام الحجز`
+                : `You will be redirected externally to ${partner.name} to complete booking`}
             </p>
           </div>
           <button
@@ -470,8 +470,8 @@ export function BookingConfirmModal({
             >
               <span>
                 {lang === 'ar'
-                  ? `متابعة الحجز عبر ${partner.name}`
-                  : `Continue to ${partner.name}`}
+                  ? `انتقل إلى ${partner.name} لإتمام الحجز`
+                  : `Go to ${partner.name} to complete`}
               </span>
               <ExternalLink className="w-4 h-4 shrink-0" />
             </a>
