@@ -436,6 +436,8 @@ export default function App() {
                 visible={affiliateConfig.showWidgetSlots}
               />
 
+              <KlookToursButton lang={lang} variant="explore" />
+
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                 {QUICK_FILTERS.map((key) => {
                   const isActive = activeFilter === key;
@@ -562,8 +564,6 @@ export default function App() {
                       {filteredHotels.length} {t.hotelsUnit}
                     </p>
                   </div>
-
-                  <KlookToursButton lang={lang} variant="explore" />
 
                   <WidgetSlot
                     slot="resultsWidget"
