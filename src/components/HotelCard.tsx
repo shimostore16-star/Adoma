@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
-  Building2,
   Check,
   ExternalLink,
   Heart,
+  ImageOff,
   MapPin,
   TrainFront,
 } from 'lucide-react';
@@ -81,7 +81,7 @@ export function HotelCard({
       <div className="w-[40%] shrink-0 flex flex-col gap-[2px] p-[1px] bg-white overflow-hidden">
         {/* Large Top Main Photo */}
         <div className="relative flex-1 min-h-[124px] sm:min-h-[146px] w-full border border-gray-200 overflow-hidden bg-neutral-100">
-          {!failedImages[activePhotoIdx] ? (
+          {gallery[activePhotoIdx] && !failedImages[activePhotoIdx] ? (
             <img
               src={gallery[activePhotoIdx]}
               alt={hotel.name[lang]}
@@ -97,8 +97,11 @@ export function HotelCard({
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-brand-soft text-brand">
-              <Building2 className="w-7 h-7" />
+            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-neutral-100 text-neutral-500 px-2 text-center">
+              <ImageOff className="w-6 h-6 text-neutral-400 shrink-0" />
+              <span className="text-[11px] sm:text-xs font-semibold leading-tight">
+                {t.imageUnavailable}
+              </span>
             </div>
           )}
 
@@ -130,7 +133,7 @@ export function HotelCard({
               aria-label={`${hotel.name[lang]} — ${photoIdx + 1}`}
               className="relative aspect-[4/3] w-full border border-gray-200 overflow-hidden bg-neutral-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
             >
-              {!failedImages[photoIdx] ? (
+              {gallery[photoIdx] && !failedImages[photoIdx] ? (
                 <img
                   src={gallery[photoIdx]}
                   alt=""
@@ -141,8 +144,11 @@ export function HotelCard({
                   className="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-neutral-100 text-neutral-400">
-                  <Building2 className="w-4 h-4" />
+                <div className="w-full h-full flex flex-col items-center justify-center gap-0.5 bg-neutral-100 text-neutral-400 px-1 text-center">
+                  <ImageOff className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-[8.5px] sm:text-[9px] font-semibold leading-tight">
+                    {t.imageUnavailable}
+                  </span>
                 </div>
               )}
             </button>

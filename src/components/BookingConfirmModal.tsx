@@ -3,6 +3,7 @@ import {
   Calendar,
   Check,
   ExternalLink,
+  ImageOff,
   MapPin,
   Minus,
   Plus,
@@ -233,12 +234,21 @@ export function BookingConfirmModal({
         <div className="p-5 space-y-5">
           {/* Hotel Summary Strip */}
           <div className="flex items-center gap-3 p-3 rounded-2xl bg-canvas border border-line">
-            <img
-              src={hotel.image}
-              alt={hotel.name[lang]}
-              referrerPolicy="no-referrer"
-              className="w-20 h-20 rounded-xl object-cover shrink-0 border border-gray-200"
-            />
+            {hotel.image ? (
+              <img
+                src={hotel.image}
+                alt={hotel.name[lang]}
+                referrerPolicy="no-referrer"
+                className="w-20 h-20 rounded-xl object-cover shrink-0 border border-gray-200"
+              />
+            ) : (
+              <div className="w-20 h-20 rounded-xl bg-neutral-100 border border-gray-200 shrink-0 flex flex-col items-center justify-center gap-1 text-neutral-500 px-1.5 text-center">
+                <ImageOff className="w-5 h-5 text-neutral-400 shrink-0" />
+                <span className="text-[9.5px] font-semibold leading-tight">
+                  {t.imageUnavailable}
+                </span>
+              </div>
+            )}
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-sm sm:text-[15px] font-bold text-neutral-900 leading-snug line-clamp-2">

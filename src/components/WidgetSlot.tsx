@@ -1,7 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Sparkles } from 'lucide-react';
-import { AFFILIATE_WIDGET_SNIPPETS } from '../config/affiliate';
-import { UI_TEXT } from '../i18n/translations';
+import { useEffect, useRef } from 'react';
 import type { Language } from '../types';
 
 const TRAVELPAYOUTS_SEARCH_COMMENT =
@@ -15,10 +12,8 @@ interface WidgetSlotProps {
   visible: boolean;
 }
 
-export function WidgetSlot({ slot, lang, visible }: WidgetSlotProps) {
-  const [copied, setCopied] = useState(false);
+export function WidgetSlot({ slot, visible }: WidgetSlotProps) {
   const widgetContainerRef = useRef<HTMLDivElement>(null);
-  const t = UI_TEXT[lang];
   const isSearch = slot === 'searchWidget';
 
   useEffect(() => {
@@ -45,62 +40,14 @@ export function WidgetSlot({ slot, lang, visible }: WidgetSlotProps) {
     };
   }, [visible, isSearch]);
 
-  if (!visible) return null;
-
-  const title = isSearch ? t.widgetSearchLabel : t.widgetResultsLabel;
-  const hint = isSearch ? t.widgetSearchHint : t.widgetResultsHint;
-  const snippet = AFFILIATE_WIDGET_SNIPPETS[slot];
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
+  if (!visible || !isSearch) return null;
 
   return (
     <div
-      data-widget-slot={slot}
-      dir={isSearch ? 'rtl' : undefined}
-      className="w-full rounded-2xl border border-dashed border-[#FFD0B0] bg-brand-soft/60 px-4 sm:px-5 py-4 text-center flex flex-col items-center gap-1.5"
-    >
-      <div className="inline-flex items-center gap-1.5 text-sm font-bold text-neutral-800">
-        <Sparkles className="w-4 h-4 text-brand shrink-0" />
-        <span>{title}</span>
-      </div>
-      <p className="text-xs text-neutral-600 max-w-md leading-relaxed">
-        {hint}
-      </p>
-
-      {isSearch && (
-        <div
-          id="travelpayouts-search-widget-container"
-          ref={widgetContainerRef}
-          dir="rtl"
-          className="w-full overflow-x-auto empty:hidden"
-        />
-      )}
-
-      <button
-        type="button"
-        onClick={handleCopy}
-        className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#FFD0B0] bg-white text-xs font-bold text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-      >
-        {copied ? (
-          <>
-            <Check className="w-3.5 h-3.5" />
-            <span>{t.copied}</span>
-          </>
-        ) : (
-          <>
-            <Copy className="w-3.5 h-3.5" />
-            <span>{t.copyWidgetSnippet}</span>
-          </>
-        )}
-      </button>
-    </div>
+      id="travelpayouts-search-widget-container"
+      ref={widgetContainerRef}
+      dir="rtl"
+      className="w-full overflow-x-auto empty:hidden"
+    />
   );
 }
