@@ -3,7 +3,6 @@ import {
   Calendar,
   Check,
   ExternalLink,
-  ImageOff,
   MapPin,
   Minus,
   Plus,
@@ -12,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { buildAffiliateUrl } from '../config/affiliate';
+import { isIllustrativePhoto } from '../data/hotels';
 import { UI_TEXT } from '../i18n/translations';
 import type {
   AffiliateConfigState,
@@ -234,21 +234,19 @@ export function BookingConfirmModal({
         <div className="p-5 space-y-5">
           {/* Hotel Summary Strip */}
           <div className="flex items-center gap-3 p-3 rounded-2xl bg-canvas border border-line">
-            {hotel.image ? (
+            <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-gray-200">
               <img
                 src={hotel.image}
                 alt={hotel.name[lang]}
                 referrerPolicy="no-referrer"
-                className="w-20 h-20 rounded-xl object-cover shrink-0 border border-gray-200"
+                className="w-full h-full object-cover"
               />
-            ) : (
-              <div className="w-20 h-20 rounded-xl bg-neutral-100 border border-gray-200 shrink-0 flex flex-col items-center justify-center gap-1 text-neutral-500 px-1.5 text-center">
-                <ImageOff className="w-5 h-5 text-neutral-400 shrink-0" />
-                <span className="text-[9.5px] font-semibold leading-tight">
-                  {t.imageUnavailable}
+              {isIllustrativePhoto(hotel.image) && (
+                <span className="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[8px] font-semibold text-center py-0.5 leading-none pointer-events-none">
+                  {t.illustrativePhoto}
                 </span>
-              </div>
-            )}
+              )}
+            </div>
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-sm sm:text-[15px] font-bold text-neutral-900 leading-snug line-clamp-2">

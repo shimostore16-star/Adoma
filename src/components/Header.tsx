@@ -1,14 +1,9 @@
 import { UI_TEXT } from '../i18n/translations';
-import type { ExchangeRateState, Language, NavTab } from '../types';
-import { CurrencySwitcher } from './CurrencySwitcher';
+import type { Language, NavTab } from '../types';
 
 interface HeaderProps {
   lang: Language;
   onToggleLang: () => void;
-  currency: string;
-  onChangeCurrency: (code: string) => void;
-  rateState: ExchangeRateState;
-  onRefreshRates: () => void;
   activeTab: NavTab;
   onChangeTab: (tab: NavTab) => void;
   favoritesCount: number;
@@ -18,10 +13,6 @@ interface HeaderProps {
 export function Header({
   lang,
   onToggleLang,
-  currency,
-  onChangeCurrency,
-  rateState,
-  onRefreshRates,
   activeTab,
   onChangeTab,
   favoritesCount,
@@ -115,16 +106,8 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: Enlarged Balanced Currency Switcher & EN/AR Language Toggle */}
+        {/* Zone 3: EN/AR Language Toggle */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <CurrencySwitcher
-            lang={lang}
-            currency={currency}
-            onChangeCurrency={onChangeCurrency}
-            rateState={rateState}
-            onRefreshRates={onRefreshRates}
-          />
-
           <div
             role="group"
             aria-label="Language"

@@ -1,4 +1,5 @@
 import { Briefcase, ExternalLink, ImageOff, Trash2 } from 'lucide-react';
+import { isIllustrativePhoto } from '../data/hotels';
 import { UI_TEXT } from '../i18n/translations';
 import type { BookingClickRecord, Language } from '../types';
 
@@ -63,12 +64,19 @@ export function BookingsView({
               className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4"
             >
               {rec.image ? (
-                <img
-                  src={rec.image}
-                  alt={rec.hotelName[lang]}
-                  referrerPolicy="no-referrer"
-                  className="w-full sm:w-28 h-32 sm:h-20 rounded-xl object-cover shrink-0 bg-slate-100"
-                />
+                <div className="relative w-full sm:w-28 h-32 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-slate-100">
+                  <img
+                    src={rec.image}
+                    alt={rec.hotelName[lang]}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  {isIllustrativePhoto(rec.image) && (
+                    <span className="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[8.5px] font-semibold text-center py-0.5 leading-none pointer-events-none">
+                      {t.illustrativePhoto}
+                    </span>
+                  )}
+                </div>
               ) : (
                 <div className="w-full sm:w-28 h-32 sm:h-20 rounded-xl shrink-0 bg-neutral-100 border border-gray-200 flex flex-col items-center justify-center gap-1 text-neutral-500 px-2 text-center">
                   <ImageOff className="w-5 h-5 text-neutral-400 shrink-0" />

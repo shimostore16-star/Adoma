@@ -379,10 +379,6 @@ export default function App() {
       <Header
         lang={lang}
         onToggleLang={handleToggleLang}
-        currency={currency}
-        onChangeCurrency={setCurrency}
-        rateState={rateState}
-        onRefreshRates={() => void loadExchangeRates()}
         activeTab={activeTab}
         onChangeTab={handleChangeTab}
         favoritesCount={favorites.length}
@@ -634,10 +630,6 @@ export default function App() {
           <AccountView
             lang={lang}
             onToggleLang={handleToggleLang}
-            currency={currency}
-            onChangeCurrency={setCurrency}
-            rateState={rateState}
-            onRefreshRates={() => void loadExchangeRates()}
             affiliateConfig={affiliateConfig}
             onUpdateAffiliateConfig={setAffiliateConfig}
             onResetAffiliateConfig={() =>
@@ -689,12 +681,6 @@ export default function App() {
                 </span>
               </a>
             </div>
-            <p className="tabular-nums shrink-0 font-semibold text-neutral-600">
-              <span className="text-brand font-bold">{currency}</span> ·{' '}
-              {rateState.source === 'fallback'
-                ? t.ratesSourceFallback
-                : t.ratesSourceLive}
-            </p>
           </div>
         </div>
       </footer>

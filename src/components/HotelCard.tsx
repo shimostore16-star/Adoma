@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
+  Building2,
   Check,
   ExternalLink,
   Heart,
-  ImageOff,
   MapPin,
   TrainFront,
 } from 'lucide-react';
 import { PARTNER_ORDER } from '../config/affiliate';
+import { isIllustrativePhoto } from '../data/hotels';
 import { UI_TEXT } from '../i18n/translations';
 import type {
   AffiliateConfigState,
@@ -81,27 +82,35 @@ export function HotelCard({
       <div className="w-[40%] shrink-0 flex flex-col gap-[2px] p-[1px] bg-white overflow-hidden">
         {/* Large Top Main Photo */}
         <div className="relative flex-1 min-h-[124px] sm:min-h-[146px] w-full border border-gray-200 overflow-hidden bg-neutral-100">
-          {gallery[activePhotoIdx] && !failedImages[activePhotoIdx] ? (
-            <img
-              src={gallery[activePhotoIdx]}
-              alt={hotel.name[lang]}
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              onError={() => markFailed(activePhotoIdx)}
-              style={{
-                objectPosition:
-                  activePhotoIdx === 0
-                    ? hotel.imagePosition ?? 'center center'
-                    : 'center center',
-              }}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
+          {!failedImages[activePhotoIdx] ? (
+            <>
+              <img
+                src={gallery[activePhotoIdx]}
+                alt={hotel.name[lang]}
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                onError={() => markFailed(activePhotoIdx)}
+                style={{
+                  objectPosition:
+                    activePhotoIdx === 0
+                      ? hotel.imagePosition ?? 'center center'
+                      : 'center center',
+                }}
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              {isIllustrativePhoto(gallery[activePhotoIdx]) && (
+                <span
+                  className={`absolute bottom-1 ${
+                    lang === 'ar' ? 'right-1' : 'left-1'
+                  } z-10 px-1.5 py-[2px] rounded bg-black/60 backdrop-blur-[2px] text-white text-[9px] sm:text-[9.5px] font-semibold leading-none pointer-events-none`}
+                >
+                  {t.illustrativePhoto}
+                </span>
+              )}
+            </>
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-neutral-100 text-neutral-500 px-2 text-center">
-              <ImageOff className="w-6 h-6 text-neutral-400 shrink-0" />
-              <span className="text-[11px] sm:text-xs font-semibold leading-tight">
-                {t.imageUnavailable}
-              </span>
+            <div className="w-full h-full flex items-center justify-center bg-brand-soft text-brand">
+              <Building2 className="w-7 h-7" />
             </div>
           )}
 
@@ -133,22 +142,30 @@ export function HotelCard({
               aria-label={`${hotel.name[lang]} — ${photoIdx + 1}`}
               className="relative aspect-[4/3] w-full border border-gray-200 overflow-hidden bg-neutral-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
             >
-              {gallery[photoIdx] && !failedImages[photoIdx] ? (
-                <img
-                  src={gallery[photoIdx]}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  onError={() => markFailed(photoIdx)}
-                  className="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105"
-                />
+              {!failedImages[photoIdx] ? (
+                <>
+                  <img
+                    src={gallery[photoIdx]}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    onError={() => markFailed(photoIdx)}
+                    className="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105"
+                  />
+                  {isIllustrativePhoto(gallery[photoIdx]) && (
+                    <span
+                      className={`absolute bottom-0.5 ${
+                        lang === 'ar' ? 'right-0.5' : 'left-0.5'
+                      } px-1 py-[1px] rounded bg-black/60 text-white text-[7.5px] sm:text-[8px] font-semibold leading-none pointer-events-none whitespace-nowrap`}
+                    >
+                      {t.illustrativePhoto}
+                    </span>
+                  )}
+                </>
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-0.5 bg-neutral-100 text-neutral-400 px-1 text-center">
-                  <ImageOff className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-[8.5px] sm:text-[9px] font-semibold leading-tight">
-                    {t.imageUnavailable}
-                  </span>
+                <div className="w-full h-full flex items-center justify-center bg-neutral-100 text-neutral-400">
+                  <Building2 className="w-4 h-4" />
                 </div>
               )}
             </button>

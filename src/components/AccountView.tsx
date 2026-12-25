@@ -4,20 +4,13 @@ import { UI_TEXT } from '../i18n/translations';
 import type {
   AffiliateConfigState,
   AffiliatePartnerId,
-  ExchangeRateState,
   Language,
 } from '../types';
-import { CurrencySwitcher } from './CurrencySwitcher';
-
 import type { LegalDocKey } from './LegalModal';
 
 interface AccountViewProps {
   lang: Language;
   onToggleLang: () => void;
-  currency: string;
-  onChangeCurrency: (code: string) => void;
-  rateState: ExchangeRateState;
-  onRefreshRates: () => void;
   affiliateConfig: AffiliateConfigState;
   onUpdateAffiliateConfig: (next: AffiliateConfigState) => void;
   onResetAffiliateConfig: () => void;
@@ -27,10 +20,6 @@ interface AccountViewProps {
 export function AccountView({
   lang,
   onToggleLang,
-  currency,
-  onChangeCurrency,
-  rateState,
-  onRefreshRates,
   affiliateConfig,
   onUpdateAffiliateConfig,
   onResetAffiliateConfig,
@@ -64,8 +53,6 @@ export function AccountView({
     });
   };
 
-  const defaultCurrency = AFFILIATE_IDS.DEFAULT_CURRENCY;
-
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
       <div className="pb-6 border-b border-line">
@@ -81,7 +68,7 @@ export function AccountView({
           {t.preferencesHeading}
         </h2>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2 border-b border-neutral-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
           <span className="text-sm font-semibold text-neutral-800">
             {t.languageLabel}
           </span>
@@ -111,36 +98,6 @@ export function AccountView({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
-          <div>
-            <span className="text-sm font-semibold text-neutral-800">
-              {t.currencyLabel}
-            </span>
-            <p className="text-xs text-neutral-500 mt-0.5 tabular-nums">
-              {lang === 'ar'
-                ? `الافتراضية: ${defaultCurrency} · يمكنك التبديل إلى QAR أو أي عملة ISO نشطة`
-                : `Default: ${defaultCurrency} · Switchable to QAR or any active ISO currency`}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {currency !== defaultCurrency && (
-              <button
-                type="button"
-                onClick={() => onChangeCurrency(defaultCurrency)}
-                className="px-3 py-2 rounded-full border border-brand-border bg-brand-soft text-xs font-bold text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                {lang === 'ar' ? `العودة إلى ${defaultCurrency}` : `Reset to ${defaultCurrency}`}
-              </button>
-            )}
-            <CurrencySwitcher
-              lang={lang}
-              currency={currency}
-              onChangeCurrency={onChangeCurrency}
-              rateState={rateState}
-              onRefreshRates={onRefreshRates}
-            />
-          </div>
-        </div>
       </div>
 
       {/* Central Affiliate Config Controls */}
