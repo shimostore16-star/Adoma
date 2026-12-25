@@ -1,0 +1,6 @@
+{
+  "name": "Adoma",
+  "description": "منصة Adoma لمقارنة وحجز الفنادق باللغتين العربية والإنجليزية مع تحويل العملات العالمي وروابط الإحالة المباشرة لـ Booking.com و Agoda و Travelpayouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
