@@ -13,6 +13,7 @@ import {
 import { buildAffiliateUrl } from '../config/affiliate';
 import { isIllustrativePhoto } from '../data/hotels';
 import { UI_TEXT } from '../i18n/translations';
+import { KlookToursButton } from './KlookToursButton';
 import type {
   AffiliateConfigState,
   AffiliatePartnerId,
@@ -372,6 +373,9 @@ export function BookingConfirmModal({
               ))}
             </div>
           </div>
+
+          {/* Nearby Activities & Tours (Klook) */}
+          <KlookToursButton lang={lang} variant="detail" />
 
           {/* Affiliate Disclosure */}
           <div className="flex items-start gap-2 text-[11px] text-neutral-500 leading-relaxed">

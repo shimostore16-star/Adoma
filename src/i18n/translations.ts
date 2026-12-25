@@ -128,6 +128,9 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     ratingVeryGood: 'جيد جداً',
     ratingGood: 'جيد',
     exchangeRateNote: 'معادل السعر التقريبي',
+    nearbyActivitiesTitle: 'أنشطة ورحلات قريبة',
+    exploreKlookTours: 'استكشف الجولات على Klook',
+    klookDisclosure: 'تحويل خارجي إلى شريك؛ قد نحصل على عمولة دون أي تكلفة إضافية عليك.',
   },
   en: {
     brandTagline: 'Compare hotel prices and book the best deal',
@@ -245,6 +248,9 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     ratingVeryGood: 'Very good',
     ratingGood: 'Good',
     exchangeRateNote: 'Approx. rate',
+    nearbyActivitiesTitle: 'Nearby Activities & Tours',
+    exploreKlookTours: 'Explore Tours on Klook',
+    klookDisclosure: 'External partner redirect; we may earn a commission at no extra cost to you.',
   },
 };
 

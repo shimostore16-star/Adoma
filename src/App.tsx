@@ -24,6 +24,7 @@ import { BookingsView } from './components/BookingsView';
 import { BottomNav } from './components/BottomNav';
 import { Header } from './components/Header';
 import { HotelCard } from './components/HotelCard';
+import { KlookToursButton } from './components/KlookToursButton';
 import { LegalModal, type LegalDocKey } from './components/LegalModal';
 import { SearchBar } from './components/SearchBar';
 import { WidgetSlot } from './components/WidgetSlot';
@@ -561,6 +562,8 @@ export default function App() {
                       {filteredHotels.length} {t.hotelsUnit}
                     </p>
                   </div>
+
+                  <KlookToursButton lang={lang} variant="explore" />
 
                   <WidgetSlot
                     slot="resultsWidget"
