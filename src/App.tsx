@@ -690,12 +690,6 @@ export default function App() {
                     ))}
                   </div>
 
-                  <WidgetSlot
-                    slot="resultsWidget"
-                    lang={lang}
-                    visible={affiliateConfig.showWidgetSlots}
-                  />
-
                   <div className="pt-2 flex flex-col items-center gap-2">
                     {hasMore ? (
                       <button
@@ -715,6 +709,12 @@ export default function App() {
                       {filteredHotels.length} {t.hotelsUnit}
                     </p>
                   </div>
+
+                  <WidgetSlot
+                    slot="resultsWidget"
+                    lang={lang}
+                    visible={affiliateConfig.showWidgetSlots}
+                  />
                 </>
               )}
             </section>
