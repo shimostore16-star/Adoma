@@ -391,7 +391,7 @@ export default function App() {
           <>
             {/* Hero & Main Search Section */}
             <section className="relative bg-neutral-950">
-              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 pb-8 sm:pt-14 sm:pb-12">
+              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-5 sm:pt-12 sm:pb-7">
                 <div className="absolute inset-0 overflow-hidden">
                   <img
                     src={activeHeroImage}
@@ -405,7 +405,7 @@ export default function App() {
                   />
                 </div>
 
-                <div className="relative z-10 max-w-4xl mx-auto">
+                <div className="relative z-10 max-w-5xl mx-auto">
                   <div className="max-w-lg mx-auto text-center mb-5 sm:mb-7">
                     <h1
                       className="text-2xl sm:text-4xl font-extrabold text-white leading-snug drop-shadow-sm"
@@ -428,8 +428,8 @@ export default function App() {
               </div>
             </section>
 
-            {/* Partner Widget Area + Horizontal Filter Strip */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-5">
+            {/* Partner Widget Area + Klook CTA + Horizontal Filter Strip */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 flex flex-col gap-4">
               <WidgetSlot
                 slot="searchWidget"
                 lang={lang}
@@ -477,6 +477,14 @@ export default function App() {
                     </strong>{' '}
                     {t.hotelsUnit}
                     {search.destination.trim() ? ` · ${search.destination.trim()}` : ''}
+                    {` · ${search.checkIn} → ${search.checkOut} (${calcNights(
+                      search.checkIn,
+                      search.checkOut
+                    )} ${
+                      calcNights(search.checkIn, search.checkOut) === 1
+                        ? t.nightLabel
+                        : t.nightsLabel
+                    })`}
                   </span>
                 </div>
 
