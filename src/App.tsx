@@ -29,7 +29,7 @@ import { KlookToursButton } from './components/KlookToursButton';
 import { LegalModal, type LegalDocKey } from './components/LegalModal';
 import { SearchBar } from './components/SearchBar';
 import { WidgetSlot } from './components/WidgetSlot';
-import { DEFAULT_AFFILIATE_CONFIG } from './config/affiliate';
+import { buildTripComUrl, DEFAULT_AFFILIATE_CONFIG } from './config/affiliate';
 import {
   FALLBACK_RATES_FROM_QAR,
   fetchLiveExchangeRates,
@@ -114,64 +114,6 @@ function calcNights(checkIn: string, checkOut: string): number {
   const b = new Date(checkOut).getTime();
   if (Number.isNaN(a) || Number.isNaN(b) || b <= a) return 1;
   return Math.max(1, Math.round((b - a) / (1000 * 60 * 60 * 24)));
-}
-
-const TRIP_COM_AFFILIATE_QUERY =
-  'Allianceid=11856272&SID=339221177&trip_sub1=&trip_sub3=D22751430';
-
-const DOHA_DISTRICT_KEYS = new Set([
-  'doha',
-  'katara',
-  'the-pearl',
-  'msheireb',
-  'west-bay',
-  'souq-waqif',
-  'corniche',
-  'banana-island',
-  'al-sadd',
-]);
-
-const DOHA_DEST_KEYWORDS = [
-  'doha',
-  'الدوحة',
-  'دوحة',
-  'katara',
-  'كتارا',
-  'the pearl',
-  'اللؤلؤة',
-  'لؤلؤة',
-  'msheireb',
-  'مشيرب',
-  'west bay',
-  'الخليج الغربي',
-  'souq waqif',
-  'سوق واقف',
-  'banana island',
-  'جزيرة البنانا',
-  'al sadd',
-  'السد',
-];
-
-function isDohaDestination(destination: string, districtFilter: string): boolean {
-  const q = destination.trim().toLowerCase();
-  if (q) {
-    return DOHA_DEST_KEYWORDS.some((kw) => q.includes(kw));
-  }
-  return DOHA_DISTRICT_KEYS.has(districtFilter);
-}
-
-function buildTripComUrl(search: SearchParams, districtFilter: string): string {
-  if (!isDohaDestination(search.destination, districtFilter)) {
-    return `https://www.trip.com/hotels?${TRIP_COM_AFFILIATE_QUERY}`;
-  }
-  const adults = Math.max(1, search.adults);
-  const children = Math.max(0, search.children);
-  const rooms = Math.max(1, search.rooms);
-  return `https://www.trip.com/m/hotels/list?city=1401&optionName=Doha&checkIn=${encodeURIComponent(
-    search.checkIn
-  )}&checkOut=${encodeURIComponent(
-    search.checkOut
-  )}&directSearch=0&optionType=City&optionId=1401&crn=${rooms}&adult=${adults}&children=${children}&isDomestic=1&${TRIP_COM_AFFILIATE_QUERY}`;
 }
 
 function readStored<T>(key: string, fallback: T): T {
@@ -643,6 +585,7 @@ export default function App() {
                         key={hotel.id}
                         hotel={hotel}
                         lang={lang}
+                        search={search}
                         affiliateConfig={affiliateConfig}
                         isFavorite={favorites.includes(hotel.id)}
                         onToggleFavorite={handleToggleFavorite}
@@ -724,6 +667,7 @@ export default function App() {
                     key={hotel.id}
                     hotel={hotel}
                     lang={lang}
+                    search={search}
                     affiliateConfig={affiliateConfig}
                     isFavorite={true}
                     onToggleFavorite={handleToggleFavorite}
@@ -752,10 +696,9 @@ export default function App() {
       {/* Clean Footer with Affiliate Disclosure Notice */}
       <footer className="border-t border-line bg-white mt-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-          <div className="flex items-start justify-center sm:justify-start gap-2 rounded-2xl bg-brand-soft border border-brand-border px-4 py-3 text-xs text-neutral-700 leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-            <p>{t.partnerNoticeBody}</p>
-          </div>
+          <p className="text-xs text-neutral-600 text-center sm:text-start leading-relaxed">
+            قد نحصل على عمولة من روابطنا دون تكلفة إضافية عليك. الحجز والدفع يتم في موقع الشريك.
+          </p>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500 text-center sm:text-start">
             <p>{t.footerNote}</p>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold shrink-0">

@@ -7,7 +7,7 @@ import {
   MapPin,
   TrainFront,
 } from 'lucide-react';
-import { PARTNER_ORDER } from '../config/affiliate';
+import { buildTripComHotelUrl, PARTNER_ORDER } from '../config/affiliate';
 import { isIllustrativePhoto } from '../data/hotels';
 import { UI_TEXT } from '../i18n/translations';
 import type {
@@ -15,11 +15,13 @@ import type {
   AffiliatePartnerId,
   Hotel,
   Language,
+  SearchParams,
 } from '../types';
 
 interface HotelCardProps {
   hotel: Hotel;
   lang: Language;
+  search: SearchParams;
   affiliateConfig: AffiliateConfigState;
   isFavorite: boolean;
   onToggleFavorite: (hotelId: string) => void;
@@ -34,6 +36,7 @@ interface HotelCardProps {
 export function HotelCard({
   hotel,
   lang,
+  search,
   affiliateConfig,
   isFavorite,
   onToggleFavorite,
@@ -254,6 +257,20 @@ export function HotelCard({
               );
             })
           )}
+          <a
+            href={buildTripComHotelUrl(hotel, search)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 bg-neutral-50 border border-line hover:border-brand/60 hover:bg-brand-soft/50 focus-visible:ring-brand/40"
+          >
+            <span className="text-[11px] sm:text-[12px] font-bold text-neutral-900 whitespace-nowrap truncate">
+              Trip.com
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-extrabold whitespace-nowrap shrink-0 text-brand">
+              <span>{t.checkPrice}</span>
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </span>
+          </a>
         </div>
       </div>
     </article>

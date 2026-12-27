@@ -193,3 +193,73 @@ export const AFFILIATE_WIDGET_SNIPPETS = {
   resultsWidget: `<!-- Booking.com / Agoda Deals Banner Widget Placeholder (Adoma) -->
 <div class="booking-affiliate-widget" data-aid="${AFFILIATE_IDS.BOOKING_AID}" data-currency="${AFFILIATE_IDS.DEFAULT_CURRENCY}"></div>`,
 };
+
+/**
+ * ============================================================================
+ * 5) مولّد روابط Trip.com الرسمية (الدوحة فقط بمعرّف city=1401 وغيرها الصفحة العامة)
+ * ============================================================================
+ */
+const TRIP_COM_AFFILIATE_QUERY =
+  'Allianceid=11856272&SID=339221177&trip_sub1=&trip_sub3=D22751430';
+
+export const DOHA_DISTRICT_KEYS = new Set([
+  'doha',
+  'katara',
+  'the-pearl',
+  'msheireb',
+  'west-bay',
+  'souq-waqif',
+  'corniche',
+  'banana-island',
+  'al-sadd',
+]);
+
+const DOHA_DEST_KEYWORDS = [
+  'doha',
+  'الدوحة',
+  'دوحة',
+  'katara',
+  'كتارا',
+  'the pearl',
+  'اللؤلؤة',
+  'لؤلؤة',
+  'msheireb',
+  'مشيرب',
+  'west bay',
+  'الخليج الغربي',
+  'souq waqif',
+  'سوق واقف',
+  'banana island',
+  'جزيرة البنانا',
+  'al sadd',
+  'السد',
+];
+
+function formatTripComDohaUrl(search: SearchParams): string {
+  const adults = Math.max(1, search.adults);
+  const children = Math.max(0, search.children);
+  const rooms = Math.max(1, search.rooms);
+  return `https://www.trip.com/m/hotels/list?city=1401&optionName=Doha&checkIn=${encodeURIComponent(
+    search.checkIn
+  )}&checkOut=${encodeURIComponent(
+    search.checkOut
+  )}&directSearch=0&optionType=City&optionId=1401&crn=${rooms}&adult=${adults}&children=${children}&isDomestic=1&${TRIP_COM_AFFILIATE_QUERY}`;
+}
+
+export function buildTripComUrl(search: SearchParams, districtFilter: string): string {
+  const q = search.destination.trim().toLowerCase();
+  const isDoha = q
+    ? DOHA_DEST_KEYWORDS.some((kw) => q.includes(kw))
+    : DOHA_DISTRICT_KEYS.has(districtFilter);
+  if (!isDoha) {
+    return `https://www.trip.com/hotels?${TRIP_COM_AFFILIATE_QUERY}`;
+  }
+  return formatTripComDohaUrl(search);
+}
+
+export function buildTripComHotelUrl(hotel: Hotel, search: SearchParams): string {
+  if (!DOHA_DISTRICT_KEYS.has(hotel.districtKey)) {
+    return `https://www.trip.com/hotels?${TRIP_COM_AFFILIATE_QUERY}`;
+  }
+  return formatTripComDohaUrl(search);
+}
