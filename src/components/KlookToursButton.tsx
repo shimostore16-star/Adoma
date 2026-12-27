@@ -2,7 +2,7 @@ import { Compass, ExternalLink } from 'lucide-react';
 import { UI_TEXT } from '../i18n/translations';
 import type { Language } from '../types';
 
-export const KLOOK_TOURS_URL = 'https://klook.tpm.lv/es49AeAQ';
+export const KLOOK_TOURS_URL = 'https://klook.tpm.lv/D4vLjiYo';
 
 interface KlookToursButtonProps {
   lang: Language;
