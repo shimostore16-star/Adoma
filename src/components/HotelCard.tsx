@@ -214,19 +214,25 @@ export function HotelCard({
             providerOffers.map((offer, idx) => {
               const partner = affiliateConfig.partners[offer.partnerId];
               const isPrimary = idx === 0;
+              const displayName =
+                offer.partnerId === 'booking'
+                  ? 'Hotels.com'
+                  : offer.partnerId === 'agoda'
+                  ? 'Expedia'
+                  : partner.name;
+              const targetUrl =
+                offer.partnerId === 'booking'
+                  ? 'https://www.hotels.com/affiliate/ZD3Fp1T'
+                  : offer.partnerId === 'agoda'
+                  ? 'https://expedia.com/affiliate/6ETUxXU'
+                  : partner.baseUrl;
 
               return (
-                <button
+                <a
                   key={offer.partnerId}
-                  type="button"
-                  onClick={() =>
-                    onBookPartner(
-                      hotel,
-                      offer.partnerId,
-                      offer.nightlyRateQar,
-                      isPrimary
-                    )
-                  }
+                  href={targetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                     isPrimary
                       ? 'bg-bordeaux-soft border border-bordeaux hover:bg-bordeaux-hover focus-visible:ring-bordeaux/40'
@@ -234,7 +240,7 @@ export function HotelCard({
                   }`}
                 >
                   <span className="text-[11px] sm:text-[12px] font-bold text-neutral-900 whitespace-nowrap truncate">
-                    {partner.name}
+                    {displayName}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-extrabold whitespace-nowrap shrink-0 ${
@@ -244,7 +250,7 @@ export function HotelCard({
                     <span>{t.checkPrice}</span>
                     <ExternalLink className="w-3 h-3 shrink-0" />
                   </span>
-                </button>
+                </a>
               );
             })
           )}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Building2,
   ChevronDown,
+  ExternalLink,
   Flame,
   Heart,
   Info,
@@ -113,6 +114,64 @@ function calcNights(checkIn: string, checkOut: string): number {
   const b = new Date(checkOut).getTime();
   if (Number.isNaN(a) || Number.isNaN(b) || b <= a) return 1;
   return Math.max(1, Math.round((b - a) / (1000 * 60 * 60 * 24)));
+}
+
+const TRIP_COM_AFFILIATE_QUERY =
+  'Allianceid=11856272&SID=339221177&trip_sub1=&trip_sub3=D22751430';
+
+const DOHA_DISTRICT_KEYS = new Set([
+  'doha',
+  'katara',
+  'the-pearl',
+  'msheireb',
+  'west-bay',
+  'souq-waqif',
+  'corniche',
+  'banana-island',
+  'al-sadd',
+]);
+
+const DOHA_DEST_KEYWORDS = [
+  'doha',
+  'الدوحة',
+  'دوحة',
+  'katara',
+  'كتارا',
+  'the pearl',
+  'اللؤلؤة',
+  'لؤلؤة',
+  'msheireb',
+  'مشيرب',
+  'west bay',
+  'الخليج الغربي',
+  'souq waqif',
+  'سوق واقف',
+  'banana island',
+  'جزيرة البنانا',
+  'al sadd',
+  'السد',
+];
+
+function isDohaDestination(destination: string, districtFilter: string): boolean {
+  const q = destination.trim().toLowerCase();
+  if (q) {
+    return DOHA_DEST_KEYWORDS.some((kw) => q.includes(kw));
+  }
+  return DOHA_DISTRICT_KEYS.has(districtFilter);
+}
+
+function buildTripComUrl(search: SearchParams, districtFilter: string): string {
+  if (!isDohaDestination(search.destination, districtFilter)) {
+    return `https://www.trip.com/hotels?${TRIP_COM_AFFILIATE_QUERY}`;
+  }
+  const adults = Math.max(1, search.adults);
+  const children = Math.max(0, search.children);
+  const rooms = Math.max(1, search.rooms);
+  return `https://www.trip.com/m/hotels/list?city=1401&optionName=Doha&checkIn=${encodeURIComponent(
+    search.checkIn
+  )}&checkOut=${encodeURIComponent(
+    search.checkOut
+  )}&directSearch=0&optionType=City&optionId=1401&crn=${rooms}&adult=${adults}&children=${children}&isDomestic=1&${TRIP_COM_AFFILIATE_QUERY}`;
 }
 
 function readStored<T>(key: string, fallback: T): T {
@@ -435,6 +494,45 @@ export default function App() {
                 lang={lang}
                 visible={affiliateConfig.showWidgetSlots}
               />
+
+              <div className="flex flex-col items-center gap-1.5">
+                <a
+                  href="https://www.hotels.com/affiliate/ZD3Fp1T"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto min-h-[44px] px-7 py-2 rounded-full bg-white hover:bg-brand-soft active:scale-[0.99] border-2 border-brand text-brand text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  <Building2 className="w-4 h-4 shrink-0" />
+                  <span>احجز فندقك على Hotels.com</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </div>
+
+              <div className="flex flex-col items-center gap-1.5">
+                <a
+                  href="https://expedia.com/affiliate/6ETUxXU"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto min-h-[44px] px-7 py-2 rounded-full bg-white hover:bg-brand-soft active:scale-[0.99] border-2 border-brand text-brand text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  <Building2 className="w-4 h-4 shrink-0" />
+                  <span>احجز فندقك على Expedia</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </div>
+
+              <div className="flex flex-col items-center gap-1.5">
+                <a
+                  href={buildTripComUrl(search, districtFilter)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto min-h-[44px] px-7 py-2 rounded-full bg-white hover:bg-brand-soft active:scale-[0.99] border-2 border-brand text-brand text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  <Building2 className="w-4 h-4 shrink-0" />
+                  <span>{lang === 'ar' ? 'احجز فندقك على Trip.com' : 'Book your hotel on Trip.com'}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </div>
 
               <KlookToursButton lang={lang} variant="explore" />
 

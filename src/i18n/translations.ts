@@ -19,7 +19,7 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     navFavorites: 'المفضلة',
     navAccount: 'حسابي',
     heroTitle: 'ابحث وقارن أفضل الفنادق حول العالم',
-    heroSubtitle: 'منصة مستقلة لمقارنة الفنادق وتحويلك مباشرة إلى Booking.com و Agoda للتحقق من الأسعار والحجز.',
+    heroSubtitle: 'منصة مستقلة لمقارنة الفنادق وتحويلك مباشرة إلى Hotels.com و Expedia للتحقق من الأسعار والحجز.',
     destinationLabel: 'الوجهة',
     destinationPlaceholder: 'أين تريد الإقامة؟ (مثال: دبي، لندن، الدوحة...)',
     checkInLabel: 'تاريخ الدخول',

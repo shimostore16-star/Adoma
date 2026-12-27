@@ -104,9 +104,13 @@ export function BookingsView({
                 </p>
               </div>
               <a
-                href={rec.affiliateUrl}
+                href={
+                  rec.partnerId === 'booking'
+                    ? 'https://www.hotels.com/affiliate/ZD3Fp1T'
+                    : rec.affiliateUrl
+                }
                 target="_blank"
-                rel="noopener noreferrer sponsored"
+                rel="noopener noreferrer"
                 className="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 <span>{t.reopenOffer}</span>

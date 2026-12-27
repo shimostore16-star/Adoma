@@ -37,7 +37,7 @@ export const DEFAULT_AFFILIATE_CONFIG: AffiliateConfigState = {
       enabled: true,
       markerLabel: 'AID',
       markerValue: AFFILIATE_IDS.BOOKING_AID,
-      baseUrl: 'https://www.booking.com/searchresults.html',
+      baseUrl: 'https://www.hotels.com/affiliate/ZD3Fp1T',
       accentHex: '#FF6A00',
       noteAr: `استبدل ${AFFILIATE_IDS.BOOKING_AID} برقم AID الخاص بحسابك في Booking.com Affiliate Partner.`,
       noteEn: `Replace ${AFFILIATE_IDS.BOOKING_AID} with your live Booking.com Affiliate Partner AID.`,
@@ -90,6 +90,9 @@ export function buildAffiliateUrl(
   currencyCode: string = AFFILIATE_IDS.DEFAULT_CURRENCY,
   lang: Language = 'ar'
 ): string {
+  if (partnerId === 'booking') {
+    return 'https://www.hotels.com/affiliate/ZD3Fp1T';
+  }
   const partner = config.partners[partnerId];
   const activeCurrency = currencyCode || AFFILIATE_IDS.DEFAULT_CURRENCY;
   const fallbackDestination = search.destination.trim();
@@ -146,18 +149,7 @@ export function buildPartnerSearchUrl({
   const safeDestination = destinationQuery.trim();
 
   if (partnerId === 'booking') {
-    const params = new URLSearchParams({
-      aid: partner.markerValue || AFFILIATE_IDS.BOOKING_AID,
-      checkin: checkIn,
-      checkout: checkOut,
-      group_adults: String(safeAdults),
-      group_children: String(safeChildren),
-      no_rooms: String(safeRooms),
-      selected_currency: currencyCode,
-      lang: lang === 'ar' ? 'ar' : 'en-us',
-    });
-    if (safeDestination) params.set('ss', safeDestination);
-    return `${baseUrl}?${params.toString()}`;
+    return 'https://www.hotels.com/affiliate/ZD3Fp1T';
   }
 
   if (partnerId === 'agoda') {
